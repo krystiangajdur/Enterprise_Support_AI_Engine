@@ -385,10 +385,6 @@ Multi-turn memory, customer/session isolation, and the sampled security/scope sc
 - **Local-development port bindings:** the repository Compose file publishes PostgreSQL on host port 5432 and FastAPI on 8000 for local development. On EC2, both are explicitly bound to `127.0.0.1` and Caddy terminates public HTTPS. Do not use the development bindings unchanged on a public host.
 - **Single-instance availability and quotas:** AWS maintenance, EC2 outages, exhausted AWS credits, or Gemini quota limits may interrupt the live demo. No high-availability setup or automated backups are configured.
 
-## Future Work
-
-The application now runs locally and as a public HTTPS demo on AWS EC2. Possible next steps are real authentication and database-enforced authorization, proxy-aware rate limiting, automated EBS/PostgreSQL backups, observability and alerting, and more comprehensive automated answer-quality evaluation.
-
 ## License
 
 See [LICENSE](LICENSE).
