@@ -21,6 +21,11 @@ retriever = vectorstore.as_retriever(search_kwargs = {"k":5})
 
 @tool("PolicySearch")
 def search_internal_policy(query: str) -> str:
+    """
+    Wyszukuje informacje w regulaminie sklepu ModaLoop.
+    Używaj do pytań o zwroty, reklamacje, dostawy,
+    logistykę i zasady sklepu.
+    """
     docs = retriever.invoke(query)
 
     if not docs:
