@@ -10,9 +10,7 @@ The project covers the workflow from data ingestion to a usable service: ETL, ve
 >
 > **Demo data only:** All customers, orders, and ModaLoop policy terms are fictional. Policy values are intentionally synthetic and must not be treated as legal advice or an accurate summary of Polish consumer law.
 
-**[Live demo — HTTPS](https://REPLACE-WITH-YOUR-ELASTIC-IP-SSLIP-DOMAIN)** · [Source code](https://github.com/krystiangajdur/Enterprise_Support_AI_Engine)
-
-> Replace the live-demo URL above with the current `https://<elastic-ip-with-hyphens>.sslip.io` hostname. The hostname uses an Elastic IP, so it remains stable across EC2 stop/start cycles while that IP remains associated with the instance.
+**[Live demo — HTTPS](https://16-192-40-128.sslip.io/)** · [Source code](https://github.com/krystiangajdur/Enterprise_Support_AI_Engine)
 
 ![Demo](docs/demo.gif)
 
