@@ -13,8 +13,6 @@ const SUGGESTIONS = [
   "Jak długo trwa dostawa?"
 ];
 
-// Statyczne ikony SVG tworzymy z zaufanych, stałych danych.
-// Nigdy nie wstawiamy odpowiedzi modelu jako HTML.
 const ICONS = {
   bot: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="4"/><path d="M12 3v4M9.8 3h4.4M4 13H2m20 0h-2"/><circle cx="9" cy="13" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="13" r="1" fill="currentColor" stroke="none"/><path d="M9 17h6"/></svg>',
   user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 21c.7-4.3 3.2-6.5 7.5-6.5s6.8 2.2 7.5 6.5"/></svg>'
@@ -29,7 +27,6 @@ function newSessionId() {
   return crypto.randomUUID();
 }
 
-// Bezpieczne renderowanie zwykłego tekstu i prostych pogrubień **tekst**.
 function renderText(target, text) {
   target.replaceChildren();
   String(text).split(/(\*\*[^*]+\*\*)/g).forEach((part) => {
