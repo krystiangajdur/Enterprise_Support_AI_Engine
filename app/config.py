@@ -22,6 +22,8 @@ CHUNKS_FILE = EVAL_DIR / "chunks.json"
 GOLD_FILE = EVAL_DIR / "retrieval_gold.json"
 RESULTS_FILE = EVAL_DIR / "results" / "retrieval_results.json"
 
+FRONTEND_DIR = BASE_DIR / "frontend"
+
 EMBEDDING_MODEL = "paraphrase-multilingual-MiniLM-L12-v2"
 LLM_MODEL = "gemini-3.5-flash-lite"
 
