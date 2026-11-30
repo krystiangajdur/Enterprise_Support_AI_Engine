@@ -44,7 +44,7 @@ flowchart LR
 2. **Vector indexing — `app/vector_store.py`:** extracts text from the policy PDF, creates overlapping chunks, embeds them using a multilingual sentence-transformers model, and persists them in ChromaDB. The current sample policy produces 19 chunks.
 3. **Agent — `app/agent.py`:** uses Google Gemini and two constrained tools: `PolicySearch` (top-5 retrieval) and `CheckOrderStatus`. Conversation state is checkpointed with LangGraph `InMemorySaver` and scoped by customer and session.
 4. **API — `app/api.py`:** exposes the agent through FastAPI, applies input limits and a per-IP rate limit, and serves the UI.
-5. **UI — `app/index.html`:** provides a lightweight chat interface and a demo customer switcher.
+5. **UI — `frontend/index.html`, `frontend/style.css`, `frontend/script.js`:** provides a lightweight chat interface and a demo customer switcher.
 
 ## Tech stack
 
@@ -153,7 +153,10 @@ app/
 ├── vector_store.py    # PDF -> ChromaDB
 ├── agent.py           # tools, Gemini agent, conversation state
 ├── api.py             # FastAPI endpoints, limits, rate limiting
-└── index.html         # chat UI
+frontend/               # chat UI
+├── index.html         # HTML structure
+├── style.css          # styles
+└── script.js          # client-side logic
 data/                  # fictional orders and policy PDF
 docs/                  # demo GIF
 evaluation/
