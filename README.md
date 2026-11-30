@@ -6,9 +6,13 @@ A hybrid, tool-using customer-support assistant for **ModaLoop**, a fictional Po
 
 The project covers the workflow from data ingestion to a usable service: ETL, vector indexing, retrieval-augmented generation (RAG), a Gemini-powered agent, conversation memory, a REST API with basic rate limiting, a small chat UI, Docker, automated tests, and an evaluation suite.
 
-> **Project status:** The application runs end to end with Docker Compose. Retrieval and agent evaluations have been completed, and their findings were used to improve the agent. Tests run in GitHub Actions on every push to `main`; cloud deployment remains future work.
+> **Project status:** Deployed and running on AWS EC2 (Ubuntu 24.04) with Docker Compose, persistent PostgreSQL and ChromaDB volumes, Caddy reverse proxy, and HTTPS. The live demo has been tested end to end, including recovery after an instance reboot. Retrieval and agent evaluations have been completed; GitHub Actions runs tests on each push to `main`.
 >
 > **Demo data only:** All customers, orders, and ModaLoop policy terms are fictional. Policy values are intentionally synthetic and must not be treated as legal advice or an accurate summary of Polish consumer law.
+
+**[Live demo — HTTPS](https://REPLACE-WITH-YOUR-ELASTIC-IP-SSLIP-DOMAIN)** · [Source code](https://github.com/krystiangajdur/Enterprise_Support_AI_Engine)
+
+> Replace the live-demo URL above with the current `https://<elastic-ip-with-hyphens>.sslip.io` hostname. The hostname uses an Elastic IP, so it remains stable across EC2 stop/start cycles while that IP remains associated with the instance.
 
 ![Demo](docs/demo.gif)
 
@@ -33,7 +37,9 @@ flowchart LR
         PDF["Fictional policy PDF"] -->|split + local embeddings| CH[(ChromaDB)]
     end
 
-    UI["Chat UI"] -->|"POST /ask + X-Customer-Id"| API[FastAPI]
+    Browser["Browser / live demo"] -->|HTTPS| Caddy["Caddy reverse proxy"]
+    Caddy -->|"127.0.0.1:8000"| API
+    UI["Chat UI"] -->|"POST /ask + X-Customer-Id"| API
     API --> AG["LangChain agent + Gemini"]
     AG -->|PolicySearch| CH
     AG -->|"CheckOrderStatus: customer-scoped SQL"| PG
@@ -48,7 +54,7 @@ flowchart LR
 
 ## Tech stack
 
-Python 3.12, LangChain, LangGraph, Google Gemini (`gemini-3.5-flash-lite`), ChromaDB, sentence-transformers (`paraphrase-multilingual-MiniLM-L12-v2`), PostgreSQL 15, pandas, SQLAlchemy, psycopg2, FastAPI, slowapi, Uvicorn, pytest, Docker, and Docker Compose.
+Python 3.12, LangChain, LangGraph, Google Gemini (`gemini-3.5-flash-lite`), ChromaDB, sentence-transformers (`paraphrase-multilingual-MiniLM-L12-v2`), PostgreSQL 15, pandas, SQLAlchemy, psycopg2, FastAPI, slowapi, Uvicorn, pytest, Docker, Docker Compose, AWS EC2 (Ubuntu 24.04), and Caddy (HTTPS reverse proxy).
 
 ## Quick start (Docker)
 
@@ -92,6 +98,71 @@ These are one-time initialization steps for empty volumes. Running `app.etl_load
 - API documentation: <http://localhost:8000/docs>
 
 Database and index data are stored in Docker volumes. `docker compose down -v` removes them; run the loading commands again after resetting the volumes.
+
+## Cloud deployment (AWS EC2)
+
+The live demo runs on a single AWS EC2 `t3.small` instance (Ubuntu 24.04 LTS, 2 vCPU, 2 GiB RAM) in `eu-north-1` (Stockholm). It uses a 20 GiB encrypted gp3 EBS root volume, a 1 GiB swapfile, and an Elastic IP for a stable public address.
+
+**Request path:** browser over HTTPS (443) → Caddy on Ubuntu → FastAPI bound to `127.0.0.1:8000` → PostgreSQL (`postgres:5432`) or local ChromaDB. PostgreSQL and FastAPI are **not directly exposed** on public interfaces. SSH (22) is restricted by the EC2 security group; HTTP (80) is used for HTTPS certificate issuance/redirects and HTTPS (443) serves the app.
+
+### Deployment-specific configuration
+
+The **public repository's `docker-compose.yml` is still the local-development configuration**. The deployed instance changes the host-side port bindings to `127.0.0.1`:
+
+```yaml
+# postgres service (AWS deployment)
+ports:
+  - "127.0.0.1:5432:5432"
+
+# app service (AWS deployment)
+ports:
+  - "127.0.0.1:8000:8000"
+```
+
+This keeps the service names, internal container ports, and application architecture unchanged. The PostgreSQL service can still be resolved as `postgres` from the application container through Docker Compose networking. Do not copy the development port bindings unchanged onto an internet-facing server.
+
+The EC2 instance has its own ignored `.env` file containing database credentials and the Gemini API key. Secrets are **not** committed to Git. The app container receives `DB_HOST=postgres` and `DB_PORT=5432` from Compose, which override the corresponding values in its `env_file`.
+
+### First-time initialization on the server
+
+Run these commands from the cloned repository root *after* configuring `.env` and restricting the published ports as shown above:
+
+```bash
+docker compose up -d postgres
+docker compose build app
+docker compose run --rm --no-deps app python -m app.etl_load
+docker compose run --rm --no-deps app python -m app.vector_store
+docker compose up -d app
+docker compose ps
+```
+
+`etl_load.py` imports fictional CSV orders into PostgreSQL and creates/updates the reader role. `vector_store.py` embeds the synthetic policy PDF and persists its index in ChromaDB. These initialization steps are needed **once for new volumes**, not on each reboot. Re-running ETL replaces the `orders` table.
+
+Docker named volumes persist PostgreSQL data (`postgres_data`), the ChromaDB index (`chroma_data`), and the Hugging Face model cache (`hf_cache`) across container recreation. **`docker compose down -v` deletes these volumes**. They also depend on the EC2 EBS disk: terminating the instance with root-volume deletion will remove the data unless it is backed up.
+
+### HTTPS, restarts, and operations
+
+The Caddy service runs directly on Ubuntu with this minimal `/etc/caddy/Caddyfile` structure:
+
+```caddyfile
+<elastic-ip-with-hyphens>.sslip.io {
+    reverse_proxy 127.0.0.1:8000
+}
+```
+
+The `sslip.io` hostname resolves to the instance's Elastic IP. Caddy manages TLS certificates automatically; the application remains bound to loopback. `postgres` uses `restart: always`, `app` uses `restart: unless-stopped`, and Caddy runs under systemd. The live deployment was tested successfully after an EC2 reboot.
+
+Useful verification commands:
+
+```bash
+docker compose ps
+systemctl is-active caddy
+free -h
+docker stats --no-stream
+curl -I http://127.0.0.1:8000/
+```
+
+This is a **single-instance portfolio demonstration**, not a highly available production deployment. Hosting consumes AWS credits for compute, EBS and public IPv4 usage; once the Free Plan or credits end, the demo may become unavailable. Gemini Free Tier quotas may also affect response availability. The public demo uses **fictional data only** and its caller-provided customer ID must not be interpreted as authentication.
 
 ## Using the app
 
@@ -311,11 +382,12 @@ Multi-turn memory, customer/session isolation, and the sampled security/scope sc
 - **Soft limits in the prompt:** out-of-scope refusals and the two-search limit are controlled by the model prompt, not by a hard enforcement layer.
 - **Limited automatic answer grading:** `NOT_EVALUATED` checks do not contribute evidence of factual correctness.
 - **Basic rate limiting only:** `/ask` is limited to 10 requests per minute per client IP. The limit is not per customer, and behind a reverse proxy the real client IP would need to be taken from forwarded headers (not configured). Gemini API quotas can still interrupt large evaluation runs.
-- **Exposed database port:** the demo Compose file publishes PostgreSQL on host port 5432 for local development. Do not run it on a public host as-is, and do not publish this demo with real data.
+- **Local-development port bindings:** the repository Compose file publishes PostgreSQL on host port 5432 and FastAPI on 8000 for local development. On EC2, both are explicitly bound to `127.0.0.1` and Caddy terminates public HTTPS. Do not use the development bindings unchanged on a public host.
+- **Single-instance availability and quotas:** AWS maintenance, EC2 outages, exhausted AWS credits, or Gemini quota limits may interrupt the live demo. No high-availability setup or automated backups are configured.
 
 ## Future Work
 
-The application is fully functional locally using Docker Compose. An optional next step is deploying it to a cloud environment to make the demo publicly accessible.
+The application now runs locally and as a public HTTPS demo on AWS EC2. Possible next steps are real authentication and database-enforced authorization, proxy-aware rate limiting, automated EBS/PostgreSQL backups, observability and alerting, and more comprehensive automated answer-quality evaluation.
 
 ## License
 
