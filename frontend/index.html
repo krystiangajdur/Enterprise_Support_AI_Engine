@@ -1,81 +1,91 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Enterprise Support AI Engine</title>
-  <link rel="stylesheet" href="/static/style.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071322">
+  <title>ModaLoop | Support AI</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/script.js" defer></script>
 </head>
 <body>
   <div class="app-shell">
-    <aside class="sidebar">
+    <aside class="sidebar" aria-label="Panel projektu">
       <div class="brand">
-        <div class="brand-icon">AI</div>
+        <div class="brand-mark" aria-hidden="true">✦</div>
         <div>
-          <h1>Support AI</h1>
-          <p>Enterprise Assistant</p>
+          <div class="brand-name">ModaLoop <span>AI</span></div>
+          <div class="brand-subtitle">Enterprise Support Engine</div>
         </div>
       </div>
 
-      <div class="sidebar-card">
-        <p class="section-label">Klient demonstracyjny</p>
-        <label for="customerSelect" class="small-label">Wybierz użytkownika</label>
-        <select id="customerSelect" class="select-input">
-          <option value="customer_1">Customer 1</option>
-          <option value="customer_2">Customer 2</option>
-          <option value="customer_3">Customer 3</option>
+      <div class="sidebar-heading">PRZESTRZEŃ DEMO</div>
+      <section class="side-card">
+        <label for="customerSelect" class="field-label">Aktywny klient</label>
+        <select id="customerSelect" aria-label="Wybierz klienta demonstracyjnego">
+          <option value="C001">Anna Kowalska (C001)</option>
+          <option value="C002">Jan Nowak (C002)</option>
+          <option value="C003">Katarzyna Wiśniewska (C003)</option>
+          <option value="C004">Piotr Zieliński (C004)</option>
+          <option value="C005">Magda Wójcik (C005)</option>
+          <option value="C006">Tomasz Kamiński (C006)</option>
+          <option value="C007">Agnieszka Lewandowska (C007)</option>
+          <option value="C009">Barbara Kozłowska (C009)</option>
+          <option value="C010">Łukasz Jankowski (C010)</option>
+          <option value="C015">Klaudia Pawłowska (C015)</option>
+          <option value="C020" selected>Mateusz Kamiński (C020)</option>
+          <option value="C021">Aleksandra Dąbrowska (C021)</option>
+          <option value="C030">Paweł Kozłowski (C030)</option>
         </select>
-      </div>
+        <p class="hint">Zmiana klienta rozpoczyna nową rozmowę.</p>
+      </section>
 
-      <div class="sidebar-card">
-        <p class="section-label">Status</p>
-        <div class="status-row">
-          <span class="status-dot"></span>
-          <span>API connected</span>
-        </div>
-      </div>
+      <section class="side-card side-card-subtle">
+        <div class="section-title">Środowisko</div>
+        <div class="status-row"><span class="status-dot" aria-hidden="true"></span><span>Tryb demonstracyjny</span></div>
+        <p class="hint">Fikcyjne dane klientów i zamówień. Bez prawdziwego logowania.</p>
+      </section>
 
-      <div class="sidebar-card info-card">
-        <p class="section-label">O projekcie</p>
-        <p>
-          AI assistant do analizy zamówień, FAQ i wsparcia klienta
-          z wykorzystaniem FastAPI, PostgreSQL, ChromaDB i LLM.
-        </p>
-      </div>
+      <section class="side-card side-card-subtle about-card">
+        <div class="section-title">O projekcie</div>
+        <p>Asystent do obsługi zamówień i polityki sklepu. Wykorzystuje FastAPI, LangChain, PostgreSQL, ChromaDB i Gemini.</p>
+      </section>
+
+      <div class="sidebar-footer">AI Engineering • Portfolio demo</div>
     </aside>
 
     <main class="main-panel">
       <header class="topbar">
         <div>
-          <h2>Enterprise Support AI Engine</h2>
-          <p>Zadaj pytanie o zamówienia, produkty lub politykę firmy.</p>
+          <div class="eyebrow"><span class="eyebrow-dot"></span> MODALOOP SUPPORT</div>
+          <h1>Jak możemy pomóc?</h1>
+          <p>Zapytaj o swoje zamówienie lub zasady zakupów.</p>
         </div>
-        <div class="topbar-badge">Demo</div>
+        <span class="demo-tag">DEMO</span>
       </header>
 
-      <section class="chat-card">
-        <div id="chatMessages" class="chat-messages">
-          <div class="message bot">
-            <div class="message-avatar">AI</div>
-            <div class="message-bubble">
-              Cześć! Jestem Twoim asystentem wsparcia. Wybierz klienta i zadaj pytanie.
-            </div>
+      <section class="chat-card" aria-label="Czat z asystentem">
+        <div class="chat-header">
+          <div class="chat-header-left">
+            <span class="bot-icon" id="headerBotIcon" aria-hidden="true"></span>
+            <div><strong>Asystent ModaLoop</strong><small>Wirtualne wsparcie klienta</small></div>
           </div>
+          <span class="chat-label">AI ASSISTANT</span>
         </div>
 
-        <form id="chatForm" class="chat-input-area">
-          <input
-            id="questionInput"
-            type="text"
-            placeholder="Np. Jaki jest status mojego zamówienia?"
-            autocomplete="off"
-          />
-          <button type="submit" id="sendBtn">Wyślij</button>
+        <div id="chatMessages" class="chat-messages" role="log" aria-label="Wiadomości czatu" aria-live="polite"></div>
+
+        <form id="chatForm" class="chat-composer">
+          <label class="sr-only" for="questionInput">Twoja wiadomość</label>
+          <input id="questionInput" type="text" autocomplete="off" maxlength="500" required placeholder="Napisz wiadomość...">
+          <button type="submit" id="sendBtn" aria-label="Wyślij wiadomość">
+            <span>Wyślij</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 14-7-7 14-2-7-5-2Z"/><path d="m10 12 9-7"/></svg>
+          </button>
         </form>
+        <div class="composer-footer">Demo wykorzystuje fikcyjne dane • Maks. 500 znaków na pytanie</div>
       </section>
     </main>
   </div>
-
-  <script src="/static/script.js"></script>
 </body>
 </html>
