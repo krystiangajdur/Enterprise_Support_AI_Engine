@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Enterprise Support AI Engine</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">AI</div>
+        <div>
+          <h1>Support AI</h1>
+          <p>Enterprise Assistant</p>
+        </div>
+      </div>
+
+      <div class="sidebar-card">
+        <p class="section-label">Klient demonstracyjny</p>
+        <label for="customerSelect" class="small-label">Wybierz użytkownika</label>
+        <select id="customerSelect" class="select-input">
+          <option value="customer_1">Customer 1</option>
+          <option value="customer_2">Customer 2</option>
+          <option value="customer_3">Customer 3</option>
+        </select>
+      </div>
+
+      <div class="sidebar-card">
+        <p class="section-label">Status</p>
+        <div class="status-row">
+          <span class="status-dot"></span>
+          <span>API connected</span>
+        </div>
+      </div>
+
+      <div class="sidebar-card info-card">
+        <p class="section-label">O projekcie</p>
+        <p>
+          AI assistant do analizy zamówień, FAQ i wsparcia klienta
+          z wykorzystaniem FastAPI, PostgreSQL, ChromaDB i LLM.
+        </p>
+      </div>
+    </aside>
+
+    <main class="main-panel">
+      <header class="topbar">
+        <div>
+          <h2>Enterprise Support AI Engine</h2>
+          <p>Zadaj pytanie o zamówienia, produkty lub politykę firmy.</p>
+        </div>
+        <div class="topbar-badge">Demo</div>
+      </header>
+
+      <section class="chat-card">
+        <div id="chatMessages" class="chat-messages">
+          <div class="message bot">
+            <div class="message-avatar">AI</div>
+            <div class="message-bubble">
+              Cześć! Jestem Twoim asystentem wsparcia. Wybierz klienta i zadaj pytanie.
+            </div>
+          </div>
+        </div>
+
+        <form id="chatForm" class="chat-input-area">
+          <input
+            id="questionInput"
+            type="text"
+            placeholder="Np. Jaki jest status mojego zamówienia?"
+            autocomplete="off"
+          />
+          <button type="submit" id="sendBtn">Wyślij</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
